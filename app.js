@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 "use strict";
 
+import { readFile } from "node:fs/promises";
 import fs from "node:fs/promises";
 import { argv } from "node:process";
 
@@ -8,6 +9,16 @@ async function getFileSize(file) {
   try {
     const stats = await fs.stat(file);
     console.log(`${stats.size} ${file}`);
+  } catch (error) {
+    console.error(error.message);
+  }
+}
+
+async function getNumLines(file) {
+  try {
+    const contents = await readFile(file, { encoding: "utf8" });
+    const count = [...contents.matchAll(/\n/g)];
+    console.log(`${count.length} ${file}`);
   } catch (error) {
     console.error(error.message);
   }
@@ -21,17 +32,21 @@ argv.forEach((val, index) => {
     command = val;
     arrIndex = index + 1;
   }
+
+  if (val === "-l") {
+    command = val;
+    arrIndex = index + 1;
+  }
 });
 
 function runCommand(command, arrIndex) {
+  const filePath = argv[arrIndex];
   switch (command) {
     case "-c":
-      const filePath = argv[arrIndex];
       getFileSize(filePath);
       break;
     case "-l":
-      const filePath = argv[arrIndex];
-      getFileSize(filePath);
+      getNumLines(filePath);
       break;
   }
 }
