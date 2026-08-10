@@ -4,6 +4,7 @@
 import { readFile } from "node:fs/promises";
 import fs from "node:fs/promises";
 import { argv } from "node:process";
+import process from "node:process";
 
 async function getFileSize(file) {
   try {
@@ -45,12 +46,16 @@ async function getNumCharacters(file) {
 }
 
 function getCommand() {
-  return argv[2];
+  if (argv[2].startsWith("-")) {
+    return argv[2];
+  }
 }
+
+let data = "";
 
 async function runCommand() {
   const command = getCommand();
-  const filePath = argv.length === 3 ? argv[2] : argv[3];
+  let filePath = argv.length === 3 ? argv[2] : argv[3];
 
   switch (command) {
     case "-c":
@@ -79,4 +84,26 @@ async function runCommand() {
   }
 }
 
-runCommand();
+function runStdinCommand(command, data) {
+  switch (command) {
+    case "-l":
+      const numLines = [...data.matchAll(/\n/g)];
+      console.log(`${numLines.length}`);
+      break;
+  }
+}
+
+const isStdin = argv[2].startsWith("-") && !argv[3];
+
+if (isStdin) {
+  process.stdin.on("data", (chunk) => {
+    data += chunk.toString();
+  });
+
+  process.stdin.on("end", () => {
+    const command = getCommand();
+    runStdinCommand(command, data);
+  });
+} else {
+  await runCommand();
+}
