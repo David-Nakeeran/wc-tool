@@ -36,6 +36,15 @@ async function getNumWords(file) {
   }
 }
 
+async function getNumCharacters(file) {
+  try {
+    const contents = await readFile(file, { encoding: "utf8" });
+    console.log(`${contents.length} ${file}`);
+  } catch (error) {
+    console.error(error.message);
+  }
+}
+
 let arrIndex;
 let command;
 
@@ -54,6 +63,11 @@ argv.forEach((val, index) => {
     command = val;
     arrIndex = index + 1;
   }
+
+  if (val === "-m") {
+    command = val;
+    arrIndex = index + 1;
+  }
 });
 
 function runCommand(command, arrIndex) {
@@ -67,6 +81,9 @@ function runCommand(command, arrIndex) {
       break;
     case "-w":
       getNumWords(filePath);
+      break;
+    case "-m":
+      getNumCharacters(filePath);
       break;
   }
 }
