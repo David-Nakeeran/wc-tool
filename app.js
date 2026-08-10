@@ -24,6 +24,18 @@ async function getNumLines(file) {
   }
 }
 
+async function getNumWords(file) {
+  try {
+    const contents = await readFile(file, { encoding: "utf8" });
+    const words = contents.split(/\s+/g);
+    words.shift();
+    words.pop();
+    console.log(`${words.length} ${file}`);
+  } catch (error) {
+    console.error(error.message);
+  }
+}
+
 let arrIndex;
 let command;
 
@@ -37,6 +49,11 @@ argv.forEach((val, index) => {
     command = val;
     arrIndex = index + 1;
   }
+
+  if (val === "-w") {
+    command = val;
+    arrIndex = index + 1;
+  }
 });
 
 function runCommand(command, arrIndex) {
@@ -47,6 +64,9 @@ function runCommand(command, arrIndex) {
       break;
     case "-l":
       getNumLines(filePath);
+      break;
+    case "-w":
+      getNumWords(filePath);
       break;
   }
 }
