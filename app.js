@@ -8,7 +8,7 @@ import { argv } from "node:process";
 async function getFileSize(file) {
   try {
     const stats = await fs.stat(file);
-    console.log(`${stats.size} ${file}`);
+    return stats.size;
   } catch (error) {
     console.error(error.message);
   }
@@ -17,8 +17,7 @@ async function getFileSize(file) {
 async function getNumLines(file) {
   try {
     const contents = await readFile(file, { encoding: "utf8" });
-    const count = [...contents.matchAll(/\n/g)];
-    console.log(`${count.length} ${file}`);
+    return [...contents.matchAll(/\n/g)];
   } catch (error) {
     console.error(error.message);
   }
@@ -30,7 +29,7 @@ async function getNumWords(file) {
     const words = contents.split(/\s+/g);
     words.shift();
     words.pop();
-    console.log(`${words.length} ${file}`);
+    return words;
   } catch (error) {
     console.error(error.message);
   }
@@ -39,53 +38,45 @@ async function getNumWords(file) {
 async function getNumCharacters(file) {
   try {
     const contents = await readFile(file, { encoding: "utf8" });
-    console.log(`${contents.length} ${file}`);
+    return contents.length;
   } catch (error) {
     console.error(error.message);
   }
 }
 
-let arrIndex;
-let command;
+function getCommand() {
+  return argv[2];
+}
 
-argv.forEach((val, index) => {
-  if (val === "-c") {
-    command = val;
-    arrIndex = index + 1;
-  }
+async function runCommand() {
+  const command = getCommand();
+  const filePath = argv.length === 3 ? argv[2] : argv[3];
 
-  if (val === "-l") {
-    command = val;
-    arrIndex = index + 1;
-  }
-
-  if (val === "-w") {
-    command = val;
-    arrIndex = index + 1;
-  }
-
-  if (val === "-m") {
-    command = val;
-    arrIndex = index + 1;
-  }
-});
-
-function runCommand(command, arrIndex) {
-  const filePath = argv[arrIndex];
   switch (command) {
     case "-c":
-      getFileSize(filePath);
+      const bytes = await getFileSize(filePath);
+      console.log(`${bytes} ${filePath}`);
       break;
     case "-l":
-      getNumLines(filePath);
+      const count = await getNumLines(filePath);
+      console.log(`${count.length} ${filePath}`);
       break;
     case "-w":
-      getNumWords(filePath);
+      const words = await getNumWords(filePath);
+      console.log(`${words.length} ${filePath}`);
       break;
     case "-m":
-      getNumCharacters(filePath);
+      const contents = await getNumCharacters(filePath);
+      console.log(`${contents} ${filePath}`);
       break;
+    default:
+      const numLines = await getNumLines(filePath);
+      const numWords = await getNumWords(filePath);
+      const numBytes = await getFileSize(filePath);
+      console.log(
+        `${numLines.length} ${numWords.length} ${numBytes} ${filePath}`,
+      );
   }
 }
 
-runCommand(command, arrIndex);
+runCommand();
